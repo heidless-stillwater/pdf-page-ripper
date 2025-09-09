@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import type { FileInfo } from '@/types';
 import { FileItem } from './file-item';
 import { cn } from '@/lib/utils';
@@ -13,12 +13,10 @@ interface Props {
 }
 
 export function FileManager({ files, viewMode, selectedFiles, onSelectionChange }: Props) {
-  const [orderedFiles, setOrderedFiles] = useState(files);
-  const dragItem = useRef<number | null>(null);
-  const dragOverItem = useRef<number | null>(null);
-
+  
   useEffect(() => {
-    setOrderedFiles(files);
+    // When files change (e.g., new split), we should clear the selection
+    onSelectionChange(new Set());
   }, [files]);
 
   const handleSelect = (fileName: string) => {
@@ -30,27 +28,6 @@ export function FileManager({ files, viewMode, selectedFiles, onSelectionChange 
     }
     onSelectionChange(newSelection);
   };
-  
-  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, position: number) => {
-    dragItem.current = position;
-    e.currentTarget.classList.add('opacity-50', 'shadow-2xl', 'scale-105');
-  };
-
-  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>, position: number) => {
-    dragOverItem.current = position;
-  };
-  
-  const handleDragEnd = (e: React.DragEvent<HTMLDivElement>) => {
-    e.currentTarget.classList.remove('opacity-50', 'shadow-2xl', 'scale-105');
-    if (dragItem.current !== null && dragOverItem.current !== null && dragItem.current !== dragOverItem.current) {
-        const newFiles = [...orderedFiles];
-        const draggedItemContent = newFiles.splice(dragItem.current, 1)[0];
-        newFiles.splice(dragOverItem.current, 0, draggedItemContent);
-        setOrderedFiles(newFiles);
-    }
-    dragItem.current = null;
-    dragOverItem.current = null;
-  };
 
   return (
     <div
@@ -61,15 +38,11 @@ export function FileManager({ files, viewMode, selectedFiles, onSelectionChange 
         viewMode === 'list' && 'grid-cols-1'
       )}
     >
-      {orderedFiles.map((file, index) => (
+      {files.map((file) => (
         <div
           key={file.id}
-          draggable
-          onDragStart={(e) => handleDragStart(e, index)}
-          onDragEnter={(e) => handleDragEnter(e, index)}
-          onDragEnd={handleDragEnd}
-          onDragOver={(e) => e.preventDefault()}
-          className="cursor-move"
+          onClick={() => handleSelect(file.name)} // Allow clicking the whole item to select
+          className="cursor-pointer"
         >
           <FileItem
             file={file}

@@ -32,6 +32,12 @@ export function PdfRipper() {
   const handleActionError = (errorMessage: string) => {
     setError(errorMessage);
   };
+  
+  const handleNewUpload = () => {
+    setUploadedPdf(null);
+    setSplitPages([]);
+    setError(null);
+  }
 
   return (
     <div className="container mx-auto p-4 md:p-6 lg:p-8">
@@ -41,6 +47,7 @@ export function PdfRipper() {
             onUploadSuccess={handleUploadSuccess}
             onSplitSuccess={handleSplitSuccess}
             onActionError={handleActionError}
+            onNewUpload={handleNewUpload}
             uploadedPdf={uploadedPdf}
           />
         </div>
