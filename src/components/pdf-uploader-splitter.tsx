@@ -29,12 +29,7 @@ export function PdfUploaderAndSplitter({ uploadedPdf, onUploadSuccess, onSplitSu
   const [isSplitting, setIsSplitting] = useState(false);
   const [pageRange, setPageRange] = useState('1-1');
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
+  
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -122,7 +117,7 @@ export function PdfUploaderAndSplitter({ uploadedPdf, onUploadSuccess, onSplitSu
         <Separator />
         
         <form onSubmit={handleSplit}>
-          <fieldset disabled={!isClient || !uploadedPdf || isSplitting} className="space-y-4">
+          <fieldset disabled={!uploadedPdf || isSplitting} className="space-y-4">
             <div>
               <CardTitle className="text-lg">2. Split Pages</CardTitle>
               <CardDescription>Specify the page range to extract.</CardDescription>
