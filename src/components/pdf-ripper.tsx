@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { FileInfo } from '@/types';
 import { PdfUploaderAndSplitter } from '@/components/pdf-uploader-splitter';
 import { ResultsDisplay } from '@/components/results-display';
@@ -17,6 +17,12 @@ export function PdfRipper() {
   const [uploadedPdf, setUploadedPdf] = useState<UploadedPdf | null>(null);
   const [splitPages, setSplitPages] = useState<FileInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   const handleUploadSuccess = (pdf: UploadedPdf) => {
     setUploadedPdf(pdf);
@@ -43,13 +49,15 @@ export function PdfRipper() {
     <div className="container mx-auto p-4 md:p-6 lg:p-8">
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
         <div className="lg:col-span-2 flex flex-col gap-8">
-          <PdfUploaderAndSplitter
-            onUploadSuccess={handleUploadSuccess}
-            onSplitSuccess={handleSplitSuccess}
-            onActionError={handleActionError}
-            onNewUpload={handleNewUpload}
-            uploadedPdf={uploadedPdf}
-          />
+         {isClient && (
+            <PdfUploaderAndSplitter
+              onUploadSuccess={handleUploadSuccess}
+              onSplitSuccess={handleSplitSuccess}
+              onActionError={handleActionError}
+              onNewUpload={handleNewUpload}
+              uploadedPdf={uploadedPdf}
+            />
+          )}
         </div>
         <div className="lg:col-span-3">
           {error && (
